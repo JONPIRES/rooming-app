@@ -9,11 +9,10 @@ use App\Repository\RoomRepository;
 
 
 header('Content-Type: application/json');
+ini_set('display_errors', '0');
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
-$controller = new RoomController(new RoomRepository(ConnectionFactory::create()));
 
 try {
     $controller = new RoomController(new RoomRepository(ConnectionFactory::create()));
@@ -24,14 +23,15 @@ try {
     exit;
 }
 else if ($method === "POST" && $path === '/rooms'){
-
-    $controller->create();
+    $room = $controller->create();
+    http_response_code(201);
+    echo json_encode($room);
     exit;
 }
 
     http_response_code(404);
     echo json_encode(['error' => 'Not found']);
-    
+
 }catch (JsonException) {
     http_response_code(400);
     echo json_encode(['error' => 'Invalid JSON']);
@@ -44,6 +44,3 @@ else if ($method === "POST" && $path === '/rooms'){
     echo json_encode(['error' => 'Internal server error']);
 }
 
-
-http_response_code(404);
-echo json_encode(['error' => 'Not found']);

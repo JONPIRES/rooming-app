@@ -14,7 +14,7 @@ final class RoomController
 
     public function list(): array
     {
-        return $this->rooms->findAll()??[];
+        return $this->rooms->findAll();
     }
 
     public function create(): Room
@@ -27,9 +27,9 @@ final class RoomController
             throw new InvalidArgumentException('name is required');
         }
 
-        if ( !is_int($price) || $price <= 0 )  throw new InvalidArgumentException('Price needs to be higher than 0');
+        if ( (!is_int($price) && !is_float($price)) || $price <= 0 )  throw new InvalidArgumentException('Price needs to be higher than 0');
 
-            return $this->rooms->create($name, $price);
+            return $this->rooms->create(trim($name), $price);
             
   
     }
