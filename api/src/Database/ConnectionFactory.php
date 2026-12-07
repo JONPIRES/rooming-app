@@ -11,9 +11,11 @@ final class ConnectionFactory
     {
         $path = getenv('DB_PATH') ?: __DIR__ . '/../../database/rooming.sqlite';
 
-        return new PDO("sqlite:$path", options: [
+        $pdo = new PDO("sqlite:$path", options: [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        return $pdo;
     }
 }

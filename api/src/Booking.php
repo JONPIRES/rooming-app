@@ -12,7 +12,7 @@ final class Booking
         public readonly string $guestName,
         public readonly DateTimeImmutable $checkIn,
         public readonly DateTimeImmutable $checkOut,
-         
+        public readonly ?int $id = null
     ){
         if($this->checkIn >= $this->checkOut) throw new InvalidArgumentException("Check-in date must be before check-out date");
         if(trim($this->guestName) === "") throw new InvalidArgumentException(" Guest name required");
@@ -25,8 +25,8 @@ final class Booking
             return $this->nights() * $pricePerNight;
         }
         
-        function overlaps(Booking $a, Booking $b): bool
-        {
-            return $a->roomId === $b->roomId && $a->checkIn < $b->checkOut && $a->checkOut > $b->checkIn;
-        }
+        // function overlaps(Booking $other): bool
+        // {
+        //     return $a->roomId === $b->roomId && $a->checkIn < $b->checkOut && $a->checkOut > $b->checkIn;
+        // }
 }
