@@ -27,20 +27,34 @@ final class BookingRepository
     }
 
     /** @return Booking */
-    public function create(string $guestName, int $roomId , DateTimeImmutable $checkIn, DateTimeImmutable $checkOut ): Booking
+    public function create(Booking $booking ): Booking
     {
-        //this will be used to check in the overlap function in the service that will be created
-        // $booking = new Booking((int)$roomId, $guestName, $checkIn, $checkOut);
-        // $bookingService->overlaps($booking)
-
         $statement = $this->pdo->prepare(
             'INSERT INTO bookings(guest_name, room_id, check_in, check_out)
             VALUES (:guest_name, :room_id, :check_in, :check_out)'
         );
-        $checkInFormat = $checkIn->format("Y-m-d");
-        $checkOutFormat = $checkOut->format('Y-m-d');
-        $statement->execute(['guest_name' => $guestName, 'room_id' => $roomId, 'check_in' => $checkInFormat, 'check_out' => $checkOutFormat,]);
+        $checkInFormat = $booking->checkIn->format("Y-m-d");
+        $checkOutFormat = $booking->checkOut->format('Y-m-d');
+        $statement->execute(['guest_name' => $booking->guestName, 'room_id' => $booking->roomId, 'check_in' => $checkInFormat, 'check_out' => $checkOutFormat,]);
         $id = $this->pdo->lastInsertId();
-        return new Booking((int)$roomId, $guestName, $checkIn, $checkOut, (int)$id);
+        return new Booking($booking->roomId, $booking->guestName, $booking->checkIn, $booking->checkOut, (int)$id);
     }
+
+    public function hasOverlap(int $roomId, DateTimeImmutable $checkIn, DateTimeImmutable $checkOut): bool
+{
+    $statement = $this->pdo->prepare(
+        'SELECT 1 FROM bookings
+         WHERE room_id = :room_id
+           AND check_in < :check_out
+           AND check_out > :check_in
+         LIMIT 1'
+    );
+    $statement->execute([
+        'room_id'   => $roomId,
+        'check_in'  => $checkIn->format('Y-m-d'),
+        'check_out' => $checkOut->format('Y-m-d'),
+    ]);
+
+    return $statement->fetchColumn() !== false;
+}
 }

@@ -24,6 +24,19 @@ final class RoomRepository
 
     }
 
+    public function findById(int $id): ?Room
+    {
+        $statement = $this->pdo->prepare('SELECT id, name, price_per_night FROM rooms WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        $row = $statement->fetch();
+
+        if ($row === false) {
+            return null;
+        }
+
+        return new Room((int)$row['id'], $row['name'], (float)$row['price_per_night']);
+    }
+
     /** @return Room */
     public function create(string $name, float $pricePerNight): Room
     {
@@ -33,13 +46,6 @@ final class RoomRepository
         );
         $statement->execute(['name' => $name, 'price_per_night' => $pricePerNight]);
         $id = $this->pdo->lastInsertId();
-
-        //This statement below would work in a find by id scenario
-
-        // $statement2 = $this->pdo->prepare('SELECT id, name, price_per_night FROM rooms WHERE id = :id');
-        // $statement2->execute(['id' => $id]);
-        // $row = $statement2->fetch();
-        // return new Room($row['id'], $row['name'], $row['price_per_night']);
 
         return new Room((int)$id, $name, $pricePerNight); 
 

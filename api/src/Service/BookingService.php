@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Booking;
+use App\Exception\BookingConflictException;
+use App\Repository\BookingRepository;
+use App\Repository\RoomRepository;
+use InvalidArgumentException;
+
+final class BookingService
+{
+    public function __construct(
+        private readonly BookingRepository $bookings,
+        private readonly RoomRepository $rooms,
+    ) {}
+
+    public function create(Booking $booking): Booking
+    {
+        if ($this->rooms->findById($booking->roomId) === null) {
+            throw new InvalidArgumentException('Room not found');
+        }
+
+        if ($this->bookings->hasOverlap($booking->roomId, $booking->checkIn, $booking->checkOut)) {
+            throw new BookingConflictException('Room is already booked for those dates');
+        }
+
+        return $this->bookings->create($booking);
+    }
+}
