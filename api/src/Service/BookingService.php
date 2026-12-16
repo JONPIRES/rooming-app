@@ -28,4 +28,9 @@ final class BookingService
 
         return $this->bookings->create($booking);
     }
+
+    public function findAll(): array
+    {
+       return $this->bookings->findAll();
+    }
 }

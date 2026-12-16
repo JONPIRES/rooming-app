@@ -4,8 +4,9 @@ declare(strict_types=1);
 namespace App;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use JsonSerializable;
 
-final class Booking
+final class Booking implements JsonSerializable
 {
     public function __construct(
         public readonly int $roomId,
@@ -24,6 +25,15 @@ final class Booking
         public function totalPrice(float $pricePerNight):float {    
             return $this->nights() * $pricePerNight;
         }
-        
-        
+
+        public function jsonSerialize(): array
+        {
+            return [
+                'id' => $this->id,
+                'roomId' => $this->roomId,
+                'guestName' => $this->guestName,
+                'checkIn' => $this->checkIn->format('Y-m-d'),
+                'checkOut' => $this->checkOut->format('Y-m-d'),
+            ];
+        }
 }
