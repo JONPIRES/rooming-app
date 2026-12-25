@@ -7,6 +7,7 @@ use App\Booking;
 use App\Exception\BookingConflictException;
 use App\Repository\BookingRepository;
 use App\Repository\RoomRepository;
+use DateTimeImmutable;
 use InvalidArgumentException;
 
 final class BookingService
@@ -18,6 +19,10 @@ final class BookingService
 
     public function create(Booking $booking): Booking
     {
+        if ($booking->checkIn < new DateTimeImmutable('today')) {
+            throw new InvalidArgumentException('Check-in date cannot be in the past');
+        }
+
         if ($this->rooms->findById($booking->roomId) === null) {
             throw new InvalidArgumentException('Room not found');
         }
