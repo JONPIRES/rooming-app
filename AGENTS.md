@@ -1,0 +1,54 @@
+# Rooming app
+
+Room-booking API for small hotels. Plain PHP 8.5 and PostgreSQL, no framework.
+
+## Commands
+
+Run from the repository root:
+
+- Start the database: `docker compose up -d --wait`
+- Install: `cd api && composer install`
+- Run the API: `cd api && php -S localhost:8000 -t public public/index.php`
+- Check a file's syntax: `php -l <file>`
+
+`api/database/schema.sql` and `seed.sql` only run when the database is first created.
+Applying a schema change means recreating it with `docker compose down -v`, which
+deletes all data. Ask first.
+
+## Architecture
+
+Requests go: `api/public/index.php` → Controller → Service → Repository.
+
+- `index.php` creates the objects, matches routes and turns exceptions into HTTP status codes.
+- Controllers read and validate input. No business rules or SQL.
+- Services hold business rules and throw exceptions. Rooms have no business rules yet,
+  so `RoomController` calls its repository directly.
+- Repositories contain all the SQL and return model objects.
+
+## Booking rules
+
+- Dates are `Y-m-d` calendar dates, never timestamps.
+- Check-out must be after check-in.
+- New bookings cannot check in before today. This lives in `BookingService`, not `Booking`,
+  because past bookings must still load from the database.
+- Back-to-back stays are allowed: one guest can check out on the day the next checks in.
+- Overlapping bookings for the same room return `409`. Invalid input returns `400`.
+
+## Code rules
+
+- Start every PHP file with `declare(strict_types=1);`.
+- Use prepared statements for any SQL with input.
+- Cast database values to the type the model expects. `NUMERIC` arrives as a string.
+- Ask before adding a dependency or changing `schema.sql`.
+
+## Known gaps
+
+- Two simultaneous requests can still double-book a room: the overlap check and the
+  insert are not in one transaction.
+- "Today" uses the server's timezone (UTC by default), not the hotel's.
+- There are no automated tests yet.
+
+## Git
+
+- Work on a branch and open a draft pull request. Never merge.
+- Update this file in the same commit as any change that makes it wrong.
