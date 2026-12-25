@@ -9,13 +9,16 @@ final class ConnectionFactory
 {
     public static function create(): PDO
     {
-        $path = getenv('DB_PATH') ?: __DIR__ . '/../../database/rooming.sqlite';
+        // The defaults match compose.yaml and are for local development only
+        $host = getenv('DB_HOST') ?: '127.0.0.1';
+        $port = getenv('DB_PORT') ?: '5433';
+        $name = getenv('DB_NAME') ?: 'rooming';
+        $user = getenv('DB_USER') ?: 'rooming';
+        $password = getenv('DB_PASSWORD') ?: 'rooming';
 
-        $pdo = new PDO("sqlite:$path", options: [
+        return new PDO("pgsql:host=$host;port=$port;dbname=$name", $user, $password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $pdo->exec('PRAGMA foreign_keys = ON');
-        return $pdo;
     }
 }

@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: rooming
+      POSTGRES_USER: rooming
+      POSTGRES_PASSWORD: rooming
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Run once, when the database is first created
+      - ./api/database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./api/database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U rooming -d rooming"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

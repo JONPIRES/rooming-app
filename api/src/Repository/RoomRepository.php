@@ -17,7 +17,7 @@ final class RoomRepository
         $rooms = [];
 
         foreach ($rows as $row) {
-            $rooms[] = new Room($row['id'], $row['name'], $row['price_per_night']);
+            $rooms[] = new Room((int)$row['id'], $row['name'], (float)$row['price_per_night']);
         }
         
         return $rooms;
