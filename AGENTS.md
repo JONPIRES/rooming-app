@@ -1,6 +1,6 @@
 # Rooming app
 
-Room-booking API for small hotels. Plain PHP 8.5 and PostgreSQL, no framework.
+Room-booking API for small hotels. Plain PHP 8.5 and MySQL 8.4, no framework.
 
 ## Commands
 
@@ -38,7 +38,9 @@ Requests go: `api/public/index.php` → Controller → Service → Repository.
 
 - Start every PHP file with `declare(strict_types=1);`.
 - Use prepared statements for any SQL with input.
-- Cast database values to the type the model expects. `NUMERIC` arrives as a string.
+- Cast database values to the type the model expects. `DECIMAL` arrives as a string.
+- Declare foreign keys as `FOREIGN KEY (...) REFERENCES ...` on their own line. MySQL 8
+  silently ignores `REFERENCES` written on a column.
 - Ask before adding a dependency or changing `schema.sql`.
 
 ## Known gaps
