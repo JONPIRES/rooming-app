@@ -1,15 +1,21 @@
 # Rooming app
 
-Room-booking API for small hotels. Plain PHP 8.5 and MySQL 8.4, no framework.
+Room-booking app for small hotels.
+
+- `api/`: JSON API in plain PHP 8.5 and MySQL 8.4, no framework.
+- `web/`: SvelteKit single-page app with Svelte 5, TypeScript and Tailwind CSS 4.
 
 ## Commands
 
 Run from the repository root:
 
 - Start the database: `docker compose up -d --wait`
-- Install: `cd api && composer install`
+- Install the API: `cd api && composer install`
 - Run the API: `cd api && php -S localhost:8000 -t public public/index.php`
-- Check a file's syntax: `php -l <file>`
+- Check a PHP file's syntax: `php -l <file>`
+- Install the front end: `cd web && npm install`
+- Run the front end (needs the API running): `cd web && npm run dev`
+- Check the front end: `cd web && npm run check && npm run lint && npm test && npm run build`
 
 `api/database/schema.sql` and `seed.sql` only run when the database is first created.
 Applying a schema change means recreating it with `docker compose down -v`, which
@@ -17,13 +23,15 @@ deletes all data. Ask first.
 
 ## Architecture
 
-Requests go: `api/public/index.php` → Controller → Service → Repository.
+API requests go: `api/public/index.php` → Controller → Service → Repository.
 
 - `index.php` creates the objects, matches routes and turns exceptions into HTTP status codes.
 - Controllers read and validate input. No business rules or SQL.
 - Services hold business rules and throw exceptions. Rooms have no business rules yet,
   so `RoomController` calls its repository directly.
 - Repositories contain all the SQL and return model objects.
+- The front end calls the API through `/api`, for example `/api/rooms`. In development Vite
+  forwards it to port 8000 without the `/api` prefix (`web/vite.config.ts`).
 
 ## Booking rules
 
@@ -43,12 +51,18 @@ Requests go: `api/public/index.php` → Controller → Service → Repository.
   silently ignores `REFERENCES` written on a column.
 - Ask before adding a dependency or changing `schema.sql`.
 
+## Front-end rules
+
+- Use Svelte 5 runes (`$state`, `$derived`, `$props`), not the older `export let` or `$:`.
+- Style with Tailwind classes.
+- Show the API's `error` message to the user when a request fails.
+
 ## Known gaps
 
 - Two simultaneous requests can still double-book a room: the overlap check and the
   insert are not in one transaction.
 - "Today" uses the server's timezone (UTC by default), not the hotel's.
-- There are no automated tests yet.
+- The API has no automated tests yet.
 
 ## Git
 
